@@ -1,18 +1,3 @@
-from datetime import date
-
-from src.feature_engineering import prepare_features
-
-
-
-"""
-Streamlit serving application for the DisasterWatch AI MLOps Pipeline.
-
-Features:
-- Live major-disaster prediction.
-- Production inference logging.
-- Model lineage and evaluation metrics.
-- Data drift monitoring dashboard.
-"""
 
 from datetime import date
 from pathlib import Path
@@ -59,7 +44,48 @@ st.set_page_config(
 
 
 # =========================================================
-# 3. LOAD MODEL AND PROJECT DATA
+# 3. CUSTOM INTERFACE STYLING
+# =========================================================
+
+st.markdown("""
+<style>
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -0.5px;
+    }
+
+    div[data-testid="stMetric"] {
+        background-color: rgba(128, 128, 128, 0.08);
+        border: 1px solid rgba(128, 128, 128, 0.2);
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    div[data-testid="stForm"] {
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    div.stButton > button,
+    div.stFormSubmitButton > button {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    [data-testid="stSidebar"] {
+        border-right: 1px solid rgba(128, 128, 128, 0.2);
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 4. LOAD MODEL AND PROJECT DATA
 # =========================================================
 
 @st.cache_resource
@@ -127,18 +153,32 @@ comparison_df = load_model_comparison()
 
 
 # =========================================================
-# 4. SIDEBAR: MODEL INFORMATION
+# 5. APPLICATION HEADER
+# =========================================================
+
+st.title("🌍 DisasterWatch AI")
+
+st.caption(
+    "Intelligent Disaster Prediction, Model Evaluation "
+    "and Production Monitoring"
+)
+
+st.divider()
+
+
+# =========================================================
+# 6. SIDEBAR: MODEL INFORMATION
 # =========================================================
 
 with st.sidebar:
 
-    st.title("DisasterWatch AI")
+    st.title("🌍 DisasterWatch AI")
 
     st.caption("Disaster Prediction & Monitoring Platform")
 
     st.divider()
 
-    st.subheader("Active Champion")
+    st.subheader("🏆 Active Champion")
 
     if model is not None:
 
@@ -148,6 +188,7 @@ with st.sidebar:
         st.caption("Artifact: best_disaster_model.pkl")
 
         if model_info:
+
             with st.expander("Model Information"):
                 st.json(model_info)
 
@@ -159,7 +200,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.subheader("Live Monitoring")
+    st.subheader("📡 Live Monitoring")
 
     log_df = load_inference_logs(INFERENCE_LOG_PATH)
 
@@ -172,13 +213,13 @@ with st.sidebar:
 
 
 # =========================================================
-# 5. APPLICATION TABS
+# 7. APPLICATION TABS
 # =========================================================
 
 tab_predict, tab_metrics, tab_monitoring = st.tabs([
-    "Live Inference",
-    "Model Lineage & Metrics",
-    "Data Drift & Monitoring",
+    "🔍 Live Prediction",
+    "📊 Model Performance",
+    "📡 Drift Monitoring",
 ])
 
 
@@ -188,7 +229,7 @@ tab_predict, tab_metrics, tab_monitoring = st.tabs([
 
 with tab_predict:
 
-    st.header("Major Disaster Prediction")
+    st.header("🚨 Major Disaster Prediction")
 
     st.write(
         "Enter disaster event details to predict whether "
@@ -215,7 +256,7 @@ with tab_predict:
 
     with st.form("disaster_prediction_form"):
 
-        st.subheader("Disaster Event Details")
+        st.subheader("📋 Disaster Event Details")
 
         col1, col2 = st.columns(2)
 
@@ -267,13 +308,6 @@ with tab_predict:
                 format="%.6f",
             )
 
-            event_date = st.date_input(
-                "Disaster Date",
-                value=date(2025, 1, 1),
-                min_value=date(2000, 1, 1),
-                max_value=date.today(),
-            )
-
         # ---------------------------------------------
         # COLUMN 2
         # ---------------------------------------------
@@ -321,7 +355,7 @@ with tab_predict:
             )
 
         predict_button = st.form_submit_button(
-            "Predict Major Disaster",
+            "🔍 Predict Major Disaster",
             type="primary",
         )
 
@@ -333,13 +367,14 @@ with tab_predict:
 
         try:
 
-            # Original input format
+            # Internal date retained for feature engineering.
+            # The user does not need to enter a date.
             raw_input = pd.DataFrame([{
                 "disaster_type": disaster_type,
                 "location": location,
                 "latitude": latitude,
                 "longitude": longitude,
-                "date": str(event_date),
+                "date": date(2025, 1, 1).isoformat(),
                 "affected_population": affected_population,
                 "estimated_economic_loss_usd": estimated_economic_loss_usd,
                 "response_time_hours": response_time_hours,
@@ -383,15 +418,11 @@ with tab_predict:
 
             if prediction == 1:
 
-                st.error(
-                    "Prediction: MAJOR DISASTER"
-                )
+                st.error("🚨 MAJOR DISASTER DETECTED")
 
             else:
 
-                st.success(
-                    "Prediction: NOT A MAJOR DISASTER"
-                )
+                st.success("✅ NOT A MAJOR DISASTER")
 
             if major_probability is not None:
 
@@ -411,7 +442,7 @@ with tab_predict:
                     ],
                 })
 
-                st.subheader("Prediction Probability")
+                st.subheader("📊 Prediction Probability")
 
                 st.bar_chart(
                     probability_df.set_index("Class")
@@ -437,7 +468,7 @@ with tab_predict:
 
 with tab_metrics:
 
-    st.header("Model Lineage & Evaluation")
+    st.header("🏆 Model Lineage & Evaluation")
 
     st.write(
         "View the selected champion model and the evaluation "
@@ -456,7 +487,7 @@ with tab_metrics:
 
     st.divider()
 
-    st.subheader("Final Test Evaluation")
+    st.subheader("📈 Final Test Evaluation")
 
     if not evaluation_df.empty:
 
@@ -471,7 +502,7 @@ with tab_metrics:
 
     st.divider()
 
-    st.subheader("Model Comparison")
+    st.subheader("⚖️ Model Comparison")
 
     if not comparison_df.empty:
 
@@ -491,7 +522,7 @@ with tab_metrics:
 
 with tab_monitoring:
 
-    st.header("Production Data Drift Monitoring")
+    st.header("📡 Production Data Drift Monitoring")
 
     st.write(
         "Compare production disaster-event inputs against "
@@ -508,7 +539,7 @@ with tab_monitoring:
     with col1:
 
         run_check = st.button(
-            "Run Drift Check",
+            "🔄 Run Drift Check",
             type="primary",
         )
 
@@ -538,13 +569,21 @@ with tab_monitoring:
 
                     st.divider()
 
-                    if report["dataset_drift_detected"]:
+                    status = report.get("status")
 
-                        st.error("DRIFT DETECTED")
+                    if status == "insufficient_data":
+
+                        st.warning(
+                            "⏳ Not enough production data to assess drift."
+                        )
+
+                    elif report["dataset_drift_detected"]:
+
+                        st.error("⚠️ DATA DRIFT DETECTED")
 
                     else:
 
-                        st.success("HEALTHY DISTRIBUTION")
+                        st.success("✅ HEALTHY DATA DISTRIBUTION")
 
                     metric1, metric2, metric3 = st.columns(3)
 
@@ -563,7 +602,7 @@ with tab_monitoring:
                         f'{report["drift_share_pct"]:.2f}%',
                     )
 
-                    st.subheader("Feature-Level Drift Report")
+                    st.subheader("🔬 Feature-Level Drift Report")
 
                     feature_reports = report.get("features", {})
 
@@ -571,13 +610,20 @@ with tab_monitoring:
 
                     for feature, details in feature_reports.items():
 
+                        feature_status = details.get("status")
+
+                        if feature_status == "insufficient_data":
+                            display_status = "INSUFFICIENT DATA"
+
+                        elif details.get("drift_detected", False):
+                            display_status = "DRIFT"
+
+                        else:
+                            display_status = "HEALTHY"
+
                         drift_rows.append({
                             "Feature": feature,
-                            "Status": (
-                                "DRIFT"
-                                if details.get("drift_detected", False)
-                                else "HEALTHY"
-                            ),
+                            "Status": display_status,
                             **details,
                         })
 
@@ -619,6 +665,6 @@ with tab_monitoring:
 
         st.info(
             "No production predictions have been logged yet. "
-            "Go to Live Inference and submit a disaster event "
+            "Go to Live Prediction and submit a disaster event "
             "to start collecting inference records."
         )
