@@ -19,7 +19,7 @@ stages:
           - test_size
           - random_state
     outs:
-      - data/processed/train.csv
+      
       - data/processed/test.csv
 
   feature_engineering:
@@ -29,7 +29,7 @@ stages:
       - data/processed/train.csv
       - data/processed/test.csv
     outs:
-      - data/processed/X_train.csv
+      
       - data/processed/X_test.csv
       - data/processed/y_train.csv
       - data/processed/y_test.csv
@@ -50,10 +50,9 @@ stages:
           - selection
           - measurement
     outs:
-      - models/best_disaster_model.pkl
+      
       - results/mlflow_artifacts
-      - results/optuna_model_comparison.csv
-      - results/best_model_info.json
+    
       
 
   model_evaluation:
@@ -69,7 +68,7 @@ stages:
       - params.yaml:
           - experiment_name
     outs:
-      - results/final_test_evaluation.csv
+      
       - results/final_classification_report.csv
       - results/final_confusion_matrix.csv
       - results/final_test_predictions.csv
