@@ -1,0 +1,97 @@
+
+name: DisasterWatch AI MLOps CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train-test-monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install dvc pytest
+
+      - name: Run DVC pipeline
+        run: |
+          dvc repro
+
+      - name: Run unit tests
+        run: |
+          pytest -q
+
+      - name: Run data drift monitoring
+        run: |
+          python src/monitor_drift.py --generate-sample-data
+
+      - name: Validate model quality
+        run: |
+          python - <<'PY'
+          import json
+          import pandas as pd
+          import yaml
+
+          with open("params.yaml", "r") as file:
+              params = yaml.safe_load(file)
+
+          with open("results/best_model_info.json", "r") as file:
+              model_info = json.load(file)
+
+          evaluation = pd.read_csv("results/final_test_evaluation.csv")
+
+          accuracy = float(evaluation.iloc[0]["accuracy"])
+          accuracy_gap = float(model_info["accuracy_gap_pct"])
+          max_gap = float(params["selection"]["max_accuracy_gap_pct"])
+          fallback_used = bool(model_info["fallback_used"])
+
+          print("Model:", model_info["best_model"])
+          print("Test accuracy:", accuracy)
+          print("Accuracy gap:", accuracy_gap)
+          print("Fallback used:", fallback_used)
+
+          assert accuracy >= 0.85, "Model accuracy is below 85%"
+          assert accuracy_gap <= max_gap, "Accuracy gap exceeds the allowed limit"
+          assert not fallback_used, "Fallback model selection was used"
+
+          print("Model quality checks passed!")
+          PY
+
+      - name: Upload project artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disasterwatch-ai-artifacts
+          if-no-files-found: warn
+          path: |
+            models/best_disaster_model.pkl
+            results/best_model_info.json
+            results/final_test_evaluation.csv
+            results/final_classification_report.csv
+            results/final_confusion_matrix.csv
+            results/final_test_predictions.csv
+            results/optuna_model_comparison.csv
+            results/mlflow_artifacts/
+            reports/drift_report.json
+            reports/drift_report.html
+            reports/drift_alert.md
+            results/inference_logs.csv

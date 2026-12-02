@@ -1,0 +1,51 @@
+{
+    "best_model": "DecisionTree",
+    "target": "is_major_disaster",
+    "selection_method": "Multi-criteria selection",
+    "selection_metric": "CV accuracy eligibility, accuracy gap, model size, training time, prediction time",
+    "best_cv_f1": 0.8616166038077792,
+    "cv_accuracy": 0.8895625,
+    "accuracy_gap_pct": 0.06406249999999503,
+    "training_time_seconds": 0.06860098899960576,
+    "prediction_time_ms": 0.06675035998341627,
+    "model_size_mb": 0.009174346923828125,
+    "fallback_used": false,
+    "best_params": {
+        "criterion": "entropy",
+        "max_depth": 5,
+        "min_samples_split": 8,
+        "min_samples_leaf": 7,
+        "max_features": null,
+        "class_weight": null,
+        "scaler": "standard"
+    },
+    "numeric_features": [
+        "latitude",
+        "longitude",
+        "affected_population",
+        "estimated_economic_loss_usd",
+        "response_time_hours",
+        "aid_provided",
+        "infrastructure_damage_index",
+        "year",
+        "month",
+        "economic_loss_per_person",
+        "no_affected_population"
+    ],
+    "categorical_features": [
+        "disaster_type",
+        "location"
+    ],
+    "selection_configuration": {
+        "max_accuracy_gap_pct": 5.0,
+        "accuracy_tolerance_pct": 1.0,
+        "weights": {
+            "model_size_mb": 0.4,
+            "training_time_seconds": 0.3,
+            "prediction_time_ms": 0.3
+        },
+        "fallback_if_none_eligible": "smallest_gap",
+        "gap_penalty_in_search": true,
+        "gap_penalty_weight": 1.0
+    }
+}

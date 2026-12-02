@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisasterWatch AI - Data Drift Report</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;color:#202938;margin:0;padding:24px}
+main{max-width:900px;margin:auto}header,.feature{background:white;padding:18px;border:1px solid #dce2e8;border-radius:9px;margin-bottom:14px}
+.status{color:white;background:#15803d;padding:7px 12px;border-radius:16px;display:inline-block}
+.feature span{float:right;font-weight:bold}.feature p{color:#536171;margin-bottom:0}
+</style></head><body><main><header>
+<h1>DisasterWatch AI - Production Data Drift</h1>
+<p>Generated: 2026-12-02T09:48:57.159640+00:00</p><strong class="status">DISTRIBUTION HEALTHY</strong>
+<p>Reference samples: 16000 | Current samples: 203</p>
+<p>Drifted features: 0 / 13 (0.0%)</p>
+</header><section class='feature'><b>disaster_type</b> <span>PASS</span><p>Total variation distance: 0.0873 | threshold: 0.1000</p></section><section class='feature'><b>location</b> <span>PASS</span><p>Total variation distance: 0.0438 | threshold: 0.1000</p></section><section class='feature'><b>latitude</b> <span>PASS</span><p>p-value: 0.60623 | KS statistic: 0.0531 | mean shift: 1.6956</p></section><section class='feature'><b>longitude</b> <span>PASS</span><p>p-value: 0.36825 | KS statistic: 0.0641 | mean shift: 7.3912</p></section><section class='feature'><b>affected_population</b> <span>PASS</span><p>p-value: 0.25713 | KS statistic: 0.0707 | mean shift: 1802.3180</p></section><section class='feature'><b>estimated_economic_loss_usd</b> <span>PASS</span><p>p-value: 0.33451 | KS statistic: 0.0660 | mean shift: 181729.2828</p></section><section class='feature'><b>response_time_hours</b> <span>PASS</span><p>p-value: 0.63130 | KS statistic: 0.0521 | mean shift: -0.0488</p></section><section class='feature'><b>aid_provided</b> <span>PASS</span><p>p-value: 1.00000 | KS statistic: 0.0196 | mean shift: -0.0196</p></section><section class='feature'><b>infrastructure_damage_index</b> <span>PASS</span><p>p-value: 0.09089 | KS statistic: 0.0871 | mean shift: 0.0293</p></section><section class='feature'><b>year</b> <span>PASS</span><p>p-value: 1.00000 | KS statistic: 0.0098 | mean shift: -0.0170</p></section><section class='feature'><b>month</b> <span>PASS</span><p>p-value: 0.99992 | KS statistic: 0.0224 | mean shift: 0.0100</p></section><section class='feature'><b>economic_loss_per_person</b> <span>PASS</span><p>p-value: 0.12742 | KS statistic: 0.0827 | mean shift: -5.6040</p></section><section class='feature'><b>no_affected_population</b> <span>PASS</span><p>p-value: 0.99828 | KS statistic: 0.0266 | mean shift: -0.0266</p></section></main></body></html>

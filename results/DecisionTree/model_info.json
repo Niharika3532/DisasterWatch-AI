@@ -1,0 +1,31 @@
+{
+    "model": "DecisionTree",
+    "model_id": 2,
+    "best_params": {
+        "scaler": "standard",
+        "criterion": "entropy",
+        "max_depth": 4,
+        "min_samples_split": 14,
+        "min_samples_leaf": 10,
+        "max_features": null,
+        "class_weight": null
+    },
+    "best_scaler": "standard",
+    "best_cv_f1": 0.862201810508234,
+    "train_metrics": {
+        "accuracy": 0.8889375,
+        "precision": 0.8417085427135679,
+        "recall": 0.8897047336353695,
+        "f1_score": 0.8650413913571808
+    },
+    "test_metrics": {
+        "accuracy": 0.888,
+        "precision": 0.8428571428571429,
+        "recall": 0.885,
+        "f1_score": 0.8634146341463415
+    },
+    "train_time_seconds": 0.05954384803771973,
+    "test_time_seconds": 0.0054166316986083984,
+    "model_size_bytes": 7163.0,
+    "tuning_time_seconds": 4.991861581802368
+}

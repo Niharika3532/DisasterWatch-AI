@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1_score
+DecisionTree,0.8885,0.8811096433289299,0.83375,0.8567758509955041

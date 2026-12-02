@@ -1,0 +1,40 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache and testing
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# MLflow local tracking
+mlruns/
+mlflow.db
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Temporary files
+*.swp
+*.swo
+
+# DVC-generated intermediate data
+/data/ingested/disaster.csv
+/data/processed/*
+
+# Keep training data for deployment/reference
+!/data/processed/train.csv
+
+# Local model files
+/models/*.pkl
+
+# Keep the champion model for Streamlit deployment
+!/models/best_disaster_model.pkl
+
+# Do not upload local inference logs
+/results/inference_logs*.csv
+!/data/processed/X_train.csv
+
+# Files required by Streamlit deployment
+!/data/processed/X_train.csv

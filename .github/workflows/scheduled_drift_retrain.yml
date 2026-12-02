@@ -1,0 +1,178 @@
+
+name: Scheduled Drift Monitor & Continuous Training
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+
+  workflow_dispatch:
+    inputs:
+      simulate_drift:
+        description: "Simulate shifted data for demo/testing?"
+        type: boolean
+        default: false
+      force_retrain:
+        description: "Force DVC pipeline reproduction?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  PYTHON_VERSION: "3.11"
+  MIN_ACCURACY: "0.85"
+
+jobs:
+  monitor-and-retrain:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dvc.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dvc.txt
+
+      - name: Prepare data and champion model
+        run: |
+          dvc repro
+
+      - name: Run unit tests
+        run: |
+          pytest tests/ -v
+
+      - name: Run statistical drift monitoring
+        id: run_drift
+        env:
+          SIMULATE_DRIFT: ${{ github.event.inputs.simulate_drift }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          if [ "$SIMULATE_DRIFT" = "true" ]; then
+            python src/monitor_drift.py \
+              --generate-sample-data \
+              --simulate-drift
+          else
+            python src/monitor_drift.py --generate-sample-data
+          fi
+
+      - name: Publish drift report
+        if: always()
+        run: |
+          if [ -f reports/drift_alert.md ]; then
+            cat reports/drift_alert.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Evaluate drift decision
+        id: evaluate_drift
+        env:
+          FORCE_RETRAIN: ${{ github.event.inputs.force_retrain }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open("reports/drift_report.json") as f:
+              report = json.load(f)
+
+          drift = bool(report["dataset_drift_detected"])
+          force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
+          retrain = drift or force
+
+          print("Drift detected:", drift)
+          print("Retraining required:", retrain)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"drift_detected={str(drift).lower()}\n")
+              f.write(f"should_retrain={str(retrain).lower()}\n")
+          PY
+
+      - name: Create GitHub issue for drift
+        if: steps.evaluate_drift.outputs.drift_detected == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "DisasterWatch AI - Data Drift Detected" \
+            --body-file reports/drift_alert.md || true
+
+      - name: Run DVC retraining pipeline
+        if: steps.evaluate_drift.outputs.should_retrain == 'true'
+        run: |
+          echo "Starting continuous retraining..."
+          dvc repro --force
+          dvc metrics show
+
+      - name: Validate retrained champion
+        if: steps.evaluate_drift.outputs.should_retrain == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import pandas as pd
+          import yaml
+
+          with open("params.yaml") as f:
+              params = yaml.safe_load(f)
+
+          with open("results/best_model_info.json") as f:
+              info = json.load(f)
+
+          evaluation = pd.read_csv("results/final_test_evaluation.csv")
+          accuracy = float(evaluation.iloc[0]["accuracy"])
+          gap = float(info["accuracy_gap_pct"])
+          max_gap = float(params["selection"]["max_accuracy_gap_pct"])
+          fallback = bool(info["fallback_used"])
+
+          print("Champion:", info["best_model"])
+          print("Test accuracy:", accuracy)
+          print("Accuracy gap:", gap)
+          print("Fallback used:", fallback)
+
+          if accuracy < float(os.environ["MIN_ACCURACY"]):
+              sys.exit("Quality gate failed: accuracy below 85%")
+
+          if gap > max_gap:
+              sys.exit("Quality gate failed: accuracy gap too high")
+
+          if fallback:
+              sys.exit("Quality gate failed: fallback model was selected")
+
+          print("Champion passed the quality gate!")
+          PY
+
+      - name: Upload monitoring and training artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: disasterwatch-scheduled-monitoring
+          if-no-files-found: warn
+          path: |
+            reports/drift_report.json
+            reports/drift_report.html
+            reports/drift_alert.md
+            results/inference_logs.csv
+            results/best_model_info.json
+            results/final_test_evaluation.csv
+            results/optuna_model_comparison.csv
+            results/mlflow_artifacts/
+            models/best_disaster_model.pkl
+
+      - name: Log skipped retraining
+        if: steps.evaluate_drift.outputs.should_retrain == 'false'
+        run: |
+          echo "No drift or forced retraining request."
+          echo "Retraining skipped."

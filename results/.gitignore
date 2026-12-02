@@ -1,0 +1,23 @@
+/final_test_evaluation.csv
+/final_classification_report.csv
+/final_confusion_matrix.csv
+/final_test_predictions.csv
+
+# Keep other model experiments local
+/GaussianNB/
+/LogisticRegression/
+/RandomForest/
+/SVC/
+
+# DVC-managed outputs
+/mlflow_artifacts/
+/best_model_info.json
+/optuna_model_comparison.csv
+!/best_model_info.json
+!/final_test_evaluation.csv
+!/optuna_model_comparison.csv
+
+# Files required by Streamlit deployment
+!/best_model_info.json
+!/final_test_evaluation.csv
+!/optuna_model_comparison.csv
