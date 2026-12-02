@@ -1,20 +1,4 @@
-from datetime import date
 
-from src.feature_engineering import prepare_features
-
-
-
-"""
-Streamlit serving application for the DisasterWatch AI MLOps Pipeline.
-
-Features:
-- Live major-disaster prediction.
-- Production inference logging.
-- Model lineage and evaluation metrics.
-- Data drift monitoring dashboard.
-"""
-
-from datetime import date
 from pathlib import Path
 import json
 
@@ -267,13 +251,6 @@ with tab_predict:
                 format="%.6f",
             )
 
-            event_date = st.date_input(
-                "Disaster Date",
-                value=date(2025, 1, 1),
-                min_value=date(2000, 1, 1),
-                max_value=date.today(),
-            )
-
         # ---------------------------------------------
         # COLUMN 2
         # ---------------------------------------------
@@ -333,13 +310,16 @@ with tab_predict:
 
         try:
 
-            # Original input format
+            # Original input format.
+            # A fixed date preserves the existing
+            # year and month feature engineering.
+
             raw_input = pd.DataFrame([{
                 "disaster_type": disaster_type,
                 "location": location,
                 "latitude": latitude,
                 "longitude": longitude,
-                "date": str(event_date),
+                "date": "2025-01-01",
                 "affected_population": affected_population,
                 "estimated_economic_loss_usd": estimated_economic_loss_usd,
                 "response_time_hours": response_time_hours,
@@ -347,13 +327,13 @@ with tab_predict:
                 "infrastructure_damage_index": infrastructure_damage_index,
             }])
 
-            # Apply the same feature engineering used during training
+            # Apply the same feature engineering used during training.
             input_data = prepare_features(raw_input)
 
-            # Match the exact training feature order
+            # Match the exact training feature order.
             input_data = input_data[FEATURE_COLUMNS]
 
-            # Generate prediction
+            # Generate prediction.
             prediction = int(model.predict(input_data)[0])
 
             major_probability = None
@@ -372,7 +352,7 @@ with tab_predict:
                         probabilities[major_index]
                     )
 
-            # Log engineered input features
+            # Log engineered input features.
             log_inference(
                 input_df=input_data,
                 prediction=prediction,
